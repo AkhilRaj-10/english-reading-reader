@@ -1,0 +1,1694 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English Reading Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://use.fontawesome.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #1d9e75;
+      --primary-dark: #0f6e56;
+      --primary-soft: #eaf3de;
+      --primary-border: #9fe1cb;
+      --ink: #1f2a25;
+      --muted: #66736e;
+      --line: #dce6e1;
+      --paper: #fffdf8;
+      --white: #ffffff;
+      --warning: #8b5e12;
+      --warning-bg: #fff4d6;
+      --radius-card: 10px;
+      --radius-pill: 20px;
+      --radius-button: 6px;
+      --ui: "DM Sans", "Segoe UI", sans-serif;
+      --serif: "Lora", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--ui);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(159, 225, 203, 0.26), transparent 28rem),
+        radial-gradient(circle at 92% 6%, rgba(234, 243, 222, 0.9), transparent 22rem),
+        linear-gradient(115deg, rgba(29, 158, 117, 0.035) 0 22%, transparent 22% 100%),
+        var(--paper);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        linear-gradient(rgba(15, 110, 86, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 110, 86, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(740px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 34px 0 56px;
+    }
+
+    .header {
+      position: relative;
+      padding: 10px 0 24px;
+      animation: rise 650ms ease both;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      left: -18px;
+      bottom: 17px;
+      width: 88px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--primary-border);
+      opacity: 0.75;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+      color: var(--primary-dark);
+    }
+
+    .tagline {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(10px);
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+      padding: 14px;
+      animation: rise 650ms 80ms ease both;
+    }
+
+    .level-row,
+    .source-row,
+    .book-row,
+    .page-row,
+    .api-row,
+    .reader-bar,
+    .reader-meta,
+    .vocab-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .level-button,
+    .pill,
+    .vocab-pill {
+      border-radius: var(--radius-pill);
+    }
+
+    .level-button {
+      border: 1px solid var(--primary-border);
+      background: var(--white);
+      color: var(--primary-dark);
+      padding: 8px 14px;
+      font-weight: 700;
+      transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+    }
+
+    .level-button:hover,
+    .small-button:hover,
+    .arrow-button:hover,
+    .play-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .level-button.active {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .source-row {
+      align-items: stretch;
+    }
+
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .upload-label,
+    .small-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-button);
+      background: var(--white);
+      color: var(--ink);
+      padding: 8px 12px;
+      font-weight: 700;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .small-button.primary {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .api-row input {
+      flex: 1 1 230px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-button);
+      padding: 8px 11px;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .book-row select,
+    .page-row input {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-button);
+      padding: 8px 11px;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .book-row select {
+      flex: 1 1 260px;
+    }
+
+    .page-row input {
+      width: 92px;
+    }
+
+    .book-status {
+      color: var(--primary-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    input:focus,
+    textarea:focus,
+    button:focus-visible,
+    .upload-label:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(29, 158, 117, 0.14);
+    }
+
+    .api-note,
+    .file-note,
+    .complete-message {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .complete-message {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .reader-bar {
+      padding: 14px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-card);
+    }
+
+    .play-button,
+    .arrow-button {
+      flex: 0 0 auto;
+      display: inline-grid;
+      place-items: center;
+      border: 0;
+      color: var(--white);
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .play-button {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .arrow-button {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-button);
+      background: var(--primary-dark);
+      font-size: 1.15rem;
+    }
+
+    .speed-control {
+      flex: 1 1 240px;
+      display: grid;
+      gap: 7px;
+      min-width: 190px;
+    }
+
+    .speed-top,
+    .reader-meta {
+      justify-content: space-between;
+    }
+
+    .speed-label,
+    .line-counter {
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .speed-value {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      width: 100%;
+    }
+
+    .progress-track {
+      flex: 1 1 100%;
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(15, 110, 86, 0.14);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: var(--primary);
+      transition: width 300ms ease;
+    }
+
+    .vocab-wrap {
+      margin: 20px 0 10px;
+      min-height: 34px;
+      animation: rise 650ms 150ms ease both;
+    }
+
+    .vocab-row {
+      gap: 8px;
+    }
+
+    .vocab-title {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+
+    .vocab-pill,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .empty-vocab {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .passage-card,
+    .meaning-card {
+      padding: clamp(20px, 5vw, 34px);
+      animation: rise 650ms 210ms ease both;
+    }
+
+    .passage-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .passage-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 28px;
+      width: 74px;
+      height: 100%;
+      background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(159, 225, 203, 0.22) 10px 11px);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .passage-title {
+      position: relative;
+      margin: 0 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      line-height: 1.2;
+      color: var(--primary-dark);
+    }
+
+    .sentence-list {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      max-height: 45vh;
+      min-height: 200px;
+      overflow-y: auto;
+      padding-right: 12px;
+    }
+
+    .sentence {
+      margin: 0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--serif);
+      font-size: clamp(1.04rem, 3vw, 1.18rem);
+      line-height: 1.85;
+      opacity: 0.2;
+      transition: opacity 240ms ease, background 240ms ease, transform 240ms ease;
+    }
+
+    .sentence.active {
+      opacity: 1;
+      background: rgba(234, 243, 222, 0.95);
+      outline: 1px solid rgba(159, 225, 203, 0.7);
+      transform: translateX(4px);
+    }
+
+    .word {
+      border-radius: 5px;
+      padding: 1px 2px;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .sentence.active .word.clickable {
+      cursor: pointer;
+    }
+
+    .sentence:not(.active) .word.clickable {
+      pointer-events: none;
+    }
+
+    .sentence.active .word.clickable:hover,
+    .word-active {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .word.disabled {
+      cursor: default;
+    }
+
+    .meaning-card {
+      margin-top: 16px;
+      border-left: 5px solid var(--primary);
+      display: none;
+    }
+
+    .meaning-card.visible {
+      display: block;
+    }
+
+    .meaning-head {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .meaning-word {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      line-height: 1;
+      color: var(--primary-dark);
+    }
+
+    .speak-button {
+      background: none;
+      border: none;
+      font-size: 1.55rem;
+      cursor: pointer;
+      color: var(--primary);
+      padding: 0 4px;
+      transition: transform 150ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .speak-button:hover {
+      transform: scale(1.15) translateY(-2px);
+    }
+
+    .definition {
+      margin: 0 0 12px;
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .example {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-family: var(--serif);
+      font-style: italic;
+      line-height: 1.65;
+    }
+
+    .simple-box {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-button);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      line-height: 1.6;
+    }
+
+    .manual-loader {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+      animation: rise 650ms 130ms ease both;
+    }
+
+    textarea {
+      min-height: 124px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 13px 14px;
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .toast {
+      margin-top: 12px;
+      display: none;
+      border-radius: var(--radius-button);
+      padding: 10px 12px;
+      background: var(--warning-bg);
+      color: var(--warning);
+      line-height: 1.45;
+      font-size: 0.9rem;
+    }
+
+    .toast.visible {
+      display: block;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: min(100% - 20px, 740px);
+        padding-top: 22px;
+      }
+
+      .controls,
+      .reader-bar {
+        padding: 12px;
+      }
+
+      .level-row>*,
+      .source-row>* {
+        flex: 1 1 auto;
+      }
+
+      .api-row input,
+      .api-row button,
+      .book-row select,
+      .book-row button {
+        flex: 1 1 100%;
+      }
+
+      .sentence {
+        padding: 9px 10px;
+        line-height: 1.75;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+    <header class="header">
+      <h1>English Reading Practice</h1>
+      <p class="tagline">Read short passages one sentence at a time, tap a word, and learn its meaning in clear simple
+        English.</p>
+    </header>
+
+    <section class="controls panel" aria-label="Reading controls">
+      <div class="level-row" id="levelRow">
+        <button class="level-button active" type="button" data-level="beginner">Beginner</button>
+        <button class="level-button" type="button" data-level="intermediate">Intermediate</button>
+        <button class="level-button" type="button" data-level="advanced">Advanced</button>
+      </div>
+
+      <div class="source-row">
+        <label class="upload-label" for="fileInput" tabindex="0">Upload PDF, Word, or text</label>
+        <input class="file-input" id="fileInput" type="file" accept=".txt,.md,.text,.pdf,.docx,.doc">
+        <button class="small-button" id="sampleButton" type="button">Use sample passage</button>
+        <span class="file-note" id="fileNote">Works offline. Text files work best; PDF and Word extraction uses
+          browser-only parsing.</span>
+      </div>
+
+      <div class="book-row">
+        <select id="bookSelect" aria-label="Saved books">
+          <option value="">No saved books yet</option>
+        </select>
+        <button class="small-button primary" id="resumeButton" type="button">Resume</button>
+        <button class="small-button" id="openBookButton" type="button">Open</button>
+        <button class="small-button" id="deleteBookButton" type="button">Delete</button>
+      </div>
+
+      <div class="page-row">
+        <button class="small-button" id="prevPageButton" type="button">Previous Page</button>
+        <button class="small-button" id="nextPageButton" type="button">Next Page</button>
+        <label class="book-status" for="pageInput">Page</label>
+        <input id="pageInput" type="number" min="1" value="1">
+        <button class="small-button" id="goPageButton" type="button">Go</button>
+        <span class="book-status" id="bookStatus">Sample passage</span>
+      </div>
+
+      <div class="api-row">
+        <input id="apiKeyInput" type="password" autocomplete="off"
+          placeholder="Optional Claude API key for online meanings">
+        <button class="small-button primary" id="saveApiButton" type="button">Save key</button>
+        <span class="api-note">Without a key, meanings are generated offline from a built-in learner dictionary.</span>
+      </div>
+
+      <div class="reader-bar">
+        <button class="play-button" id="playButton" type="button" aria-label="Play (Enter)" title="Play (Enter)">&#9658;</button>
+
+        <div class="speed-control">
+          <div class="speed-top">
+            <span class="speed-label">Reading speed</span>
+            <span class="speed-value" id="speedValue">Normal - 200 WPM</span>
+          </div>
+          <input id="speedSlider" type="range" min="100" max="500" value="200" step="10">
+        </div>
+
+        <button class="arrow-button" id="prevButton" type="button" aria-label="Previous line">&lt;</button>
+        <button class="arrow-button" id="nextButton" type="button" aria-label="Next line">&gt;</button>
+
+        <div class="progress-track" aria-label="Passage progress">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="reader-meta">
+          <span class="line-counter" id="lineCounter">Line 1 / 1</span>
+          <span class="complete-message" id="completeMessage" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="manual-loader">
+      <textarea id="manualText" placeholder="Paste your own passage here, then load it."></textarea>
+      <button class="small-button primary" id="loadTextButton" type="button">Load pasted text</button>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+
+    <section class="vocab-wrap" aria-label="Vocabulary tracker">
+      <div class="vocab-row" id="vocabRow">
+        <span class="vocab-title">Words learned</span>
+        <span class="empty-vocab">No words yet.</span>
+      </div>
+    </section>
+
+    <article class="passage-card panel">
+      <h2 class="passage-title" id="passageTitle"></h2>
+      <div class="sentence-list" id="sentenceList"></div>
+    </article>
+
+    <section class="meaning-card panel" id="meaningCard" aria-live="polite"></section>
+  </main>
+
+  
+  <script>
+    const passages = {
+      beginner: {
+        title: "The Small Garden",
+        text: "Mina has a small garden behind her house. Every morning, she waters the plants before school. A yellow flower opened today. Mina smiled because the garden felt alive."
+      },
+      intermediate: {
+        title: "A Quiet Choice",
+        text: "Ravi wanted to answer quickly, but he paused and listened first. The meeting became calmer when everyone had time to speak. Later, his manager praised his patience. Ravi learned that silence can sometimes guide a better decision."
+      },
+      advanced: {
+        title: "The Shape of Attention",
+        text: "Modern life often rewards speed, yet deep understanding grows slowly. A careful reader notices hidden connections between ideas and experiences. This habit strengthens memory, judgment, and empathy. When attention becomes deliberate, reading turns into a private conversation with another mind."
+      }
+    };
+
+    const DB_NAME = "englishReadingPractice";
+    const DB_VERSION = 2;
+    const BOOK_STORE = "books";
+    const META_STORE = "bookMeta";
+    const CHUNK_TARGET_WORDS = 850;
+    const LARGE_FILE_WARNING_BYTES = 15 * 1024 * 1024;
+    const MAX_BROWSER_PDF_BYTES = 25 * 1024 * 1024;
+    const MAX_EXTRACTED_TEXT_CHARS = 2500000;
+    const MAX_STREAM_PARSE_CHARS = 900000;
+
+    const dictionary = {
+      alive: ["adjective", "Alive means living or full of energy.", "The garden felt alive after the rain.", "It means something has life or feels active."],
+      attention: ["noun", "Attention is the act of carefully looking, listening, or thinking about something.", "The teacher asked for everyone attention.", "It means your mind is focused on one thing."],
+      careful: ["adjective", "Careful means doing something with attention so mistakes are less likely.", "A careful reader checks each sentence.", "It means you take your time and try not to make mistakes."],
+      calmer: ["adjective", "Calmer means more peaceful and less upset or noisy.", "The room became calmer after the music stopped.", "It means things feel quieter and easier."],
+      conversation: ["noun", "A conversation is a talk between people or minds sharing ideas.", "Their conversation lasted for an hour.", "It means talking and listening back and forth."],
+      deliberate: ["adjective", "Deliberate means done on purpose after thinking.", "She made a deliberate choice to read slowly.", "It means you choose to do it carefully."],
+      decision: ["noun", "A decision is a choice you make after thinking.", "His decision helped the team.", "It means picking what to do."],
+      empathy: ["noun", "Empathy is the ability to understand how another person feels.", "Stories can build empathy.", "It means trying to feel what someone else feels."],
+      experiences: ["noun", "Experiences are things that happen to you and teach you something.", "Travel gave her new experiences.", "It means the things you live through."],
+      guide: ["verb", "To guide means to show the way or help someone choose a direction.", "The map can guide us home.", "It means helping someone know where to go or what to do."],
+      hidden: ["adjective", "Hidden means not easy to see or find.", "There was a hidden door behind the shelf.", "It means something is there, but you do not notice it right away."],
+      judgment: ["noun", "Judgment is the ability to make sensible choices or opinions.", "Good judgment helped her solve the problem.", "It means thinking clearly before choosing."],
+      manager: ["noun", "A manager is a person who leads a team or organizes work.", "The manager planned the schedule.", "It means the person who helps run the work."],
+      memory: ["noun", "Memory is your ability to remember people, facts, and events.", "Practice can improve memory.", "It means what your brain keeps and can bring back later."],
+      modern: ["adjective", "Modern means related to the present time or new ways of living.", "Modern phones can do many tasks.", "It means new or current."],
+      opened: ["verb", "Opened means changed from closed to not closed.", "The flower opened in the sun.", "It means it became open."],
+      patience: ["noun", "Patience is the ability to wait calmly without getting upset.", "Reading slowly takes patience.", "It means staying calm while you wait."],
+      praised: ["verb", "Praised means said good things about someone or something.", "Her teacher praised her hard work.", "It means someone said you did well."],
+      private: ["adjective", "Private means belonging to one person or kept away from others.", "He wrote private notes in his journal.", "It means just for you or not shared with everyone."],
+      rewards: ["verb", "Rewards means gives something good because of effort or success.", "The game rewards careful planning.", "It means you get something good for what you do."],
+      silence: ["noun", "Silence is a time with no sound or talking.", "The silence helped him think.", "It means quiet."],
+      strengthens: ["verb", "Strengthens means makes something stronger or better.", "Daily practice strengthens reading skills.", "It means it helps something grow stronger."],
+      understanding: ["noun", "Understanding is knowing what something means and why it matters.", "Her understanding improved after practice.", "It means you really get the idea."],
+      waters: ["verb", "Waters means gives water to plants or soil.", "He waters the tree every evening.", "It means putting water on plants so they can grow."]
+    };
+
+    const state = {
+      level: "beginner",
+      title: "",
+      sentences: [],
+      currentLine: 0,
+      currentWord: 0,
+      currentChunk: 0,
+      bookId: null,
+      bookTitle: "",
+      chunks: [],
+      isPlaying: false,
+      timer: null,
+      speed: 200,
+      vocab: new Set(),
+      apiKey: localStorage.getItem("claudeApiKey") || ""
+    };
+
+    const els = {
+      levelRow: document.getElementById("levelRow"),
+      fileInput: document.getElementById("fileInput"),
+      fileNote: document.getElementById("fileNote"),
+      sampleButton: document.getElementById("sampleButton"),
+      bookSelect: document.getElementById("bookSelect"),
+      resumeButton: document.getElementById("resumeButton"),
+      openBookButton: document.getElementById("openBookButton"),
+      deleteBookButton: document.getElementById("deleteBookButton"),
+      prevPageButton: document.getElementById("prevPageButton"),
+      nextPageButton: document.getElementById("nextPageButton"),
+      pageInput: document.getElementById("pageInput"),
+      goPageButton: document.getElementById("goPageButton"),
+      bookStatus: document.getElementById("bookStatus"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      saveApiButton: document.getElementById("saveApiButton"),
+      playButton: document.getElementById("playButton"),
+      speedSlider: document.getElementById("speedSlider"),
+      speedValue: document.getElementById("speedValue"),
+      prevButton: document.getElementById("prevButton"),
+      nextButton: document.getElementById("nextButton"),
+      progressFill: document.getElementById("progressFill"),
+      lineCounter: document.getElementById("lineCounter"),
+      completeMessage: document.getElementById("completeMessage"),
+      manualText: document.getElementById("manualText"),
+      loadTextButton: document.getElementById("loadTextButton"),
+      toast: document.getElementById("toast"),
+      vocabRow: document.getElementById("vocabRow"),
+      passageTitle: document.getElementById("passageTitle"),
+      sentenceList: document.getElementById("sentenceList"),
+      meaningCard: document.getElementById("meaningCard")
+    };
+
+    els.apiKeyInput.value = state.apiKey;
+
+    // Sentence and word parsing.
+    function splitSentences(text) {
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      const matches = cleaned.match(/[^.!?]+[.!?]+(?:["')\]]+)?|[^.!?]+$/g) || [];
+      const protectedPrefixes = new Set(["Mr", "Mrs", "Ms", "Dr", "Prof", "Sr", "Jr", "St"]);
+      const sentences = [];
+
+      matches.forEach((part) => {
+        const sentence = part.trim();
+        const previous = sentences[sentences.length - 1];
+        const abbr = sentence.match(/\b([A-Z][a-z]{1,2})\.$/);
+        if (abbr && protectedPrefixes.has(abbr[1]) && previous) {
+          sentences[sentences.length - 1] = `${previous} ${sentence}`;
+        } else {
+          sentences.push(sentence);
+        }
+      });
+
+      return sentences.filter(Boolean);
+    }
+
+    function chunkSentences(sentences) {
+      const chunks = [];
+      let current = [];
+      let wordCount = 0;
+
+      sentences.forEach((sentence) => {
+        const sentenceWords = sentence.split(/\s+/).filter(Boolean).length;
+        if (current.length && wordCount + sentenceWords > CHUNK_TARGET_WORDS) {
+          chunks.push(current.join(" "));
+          current = [];
+          wordCount = 0;
+        }
+
+        current.push(sentence);
+        wordCount += sentenceWords;
+      });
+
+      if (current.length) chunks.push(current.join(" "));
+      return chunks.length ? chunks : ["No readable text was found."];
+    }
+
+    function createBook(title, text) {
+      const sentences = splitSentences(text);
+      return {
+        id: `book-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        title,
+        chunks: chunkSentences(sentences),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        progress: { chunk: 0, line: 0 }
+      };
+    }
+
+    function openBookDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(BOOK_STORE)) {
+            db.createObjectStore(BOOK_STORE, { keyPath: "id" });
+          }
+          if (!db.objectStoreNames.contains(META_STORE)) {
+            db.createObjectStore(META_STORE, { keyPath: "id" });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function bookStoreTransaction(mode, callback) {
+      const db = await openBookDb();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(BOOK_STORE, mode);
+        const store = transaction.objectStore(BOOK_STORE);
+        const result = callback(store);
+
+        transaction.oncomplete = () => {
+          db.close();
+          resolve(result?.result);
+        };
+        transaction.onerror = () => {
+          db.close();
+          reject(transaction.error);
+        };
+      });
+    }
+
+    async function saveBook(book) {
+      await bookStoreTransaction("readwrite", (store) => store.put(book));
+      await metaStoreTransaction("readwrite", (store) => store.put(createBookMeta(book)));
+    }
+
+    async function getBook(id) {
+      return await bookStoreTransaction("readonly", (store) => store.get(id));
+    }
+
+    async function getAllBooks() {
+      return await metaStoreTransaction("readonly", (store) => store.getAll());
+    }
+
+    async function deleteBook(id) {
+      await bookStoreTransaction("readwrite", (store) => store.delete(id));
+      await metaStoreTransaction("readwrite", (store) => store.delete(id));
+    }
+
+    async function metaStoreTransaction(mode, callback) {
+      const db = await openBookDb();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(META_STORE, mode);
+        const store = transaction.objectStore(META_STORE);
+        const result = callback(store);
+
+        transaction.oncomplete = () => {
+          db.close();
+          resolve(result?.result);
+        };
+        transaction.onerror = () => {
+          db.close();
+          reject(transaction.error);
+        };
+      });
+    }
+
+    function createBookMeta(book) {
+      return {
+        id: book.id,
+        title: book.title,
+        chunkCount: book.chunks.length,
+        createdAt: book.createdAt,
+        updatedAt: book.updatedAt,
+        progress: book.progress || { chunk: 0, line: 0 }
+      };
+    }
+
+    function cleanWord(word) {
+      return word.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "").toLowerCase();
+    }
+
+    function createWordNode(part, sentenceIndex) {
+      const clean = cleanWord(part);
+      const span = document.createElement("span");
+      span.textContent = part;
+
+      if (clean.length > 2) {
+        span.className = "word clickable";
+        span.dataset.word = clean;
+        span.dataset.sentence = sentenceIndex;
+        span.tabIndex = 0;
+        span.addEventListener("click", () => handleWordClick(clean, sentenceIndex));
+        span.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handleWordClick(clean, sentenceIndex);
+          }
+        });
+      } else {
+        span.className = "word disabled";
+      }
+
+      return span;
+    }
+
+    // Rendering.
+    function renderPassage() {
+      els.passageTitle.textContent = state.title;
+      els.sentenceList.innerHTML = "";
+
+      const startIndex = Math.floor(state.currentLine / 4) * 4;
+      els.sentenceList.dataset.startIndex = startIndex;
+      const endIndex = Math.min(startIndex + 4, state.sentences.length);
+
+      for (let index = startIndex; index < endIndex; index++) {
+        const sentence = state.sentences[index];
+        const block = document.createElement("p");
+        block.className = `sentence${index === state.currentLine ? " active" : ""}`;
+        block.dataset.index = index;
+
+        sentence.split(/(\s+)/).forEach((part) => {
+          if (/^\s+$/.test(part)) {
+            block.appendChild(document.createTextNode(part));
+          } else {
+            block.appendChild(createWordNode(part, index));
+          }
+        });
+
+        els.sentenceList.appendChild(block);
+      }
+
+      updateReaderUI(true);
+    }
+
+    function updateReaderUI(skipRenderCheck = false) {
+      const startIndex = Math.floor(state.currentLine / 4) * 4;
+
+      if (!skipRenderCheck && els.sentenceList.dataset.startIndex !== String(startIndex)) {
+        renderPassage();
+        return;
+      }
+
+      [...els.sentenceList.children].forEach((child) => {
+        const index = Number(child.dataset.index);
+        const isActive = index === state.currentLine;
+        child.classList.toggle("active", isActive);
+        child.querySelectorAll(".word.clickable").forEach((word) => {
+          word.tabIndex = isActive ? 0 : -1;
+        });
+      });
+
+      const activeSentence = [...els.sentenceList.children].find(c => Number(c.dataset.index) === state.currentLine);
+      if (activeSentence) {
+        activeSentence.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      const total = Math.max(state.sentences.length, 1);
+      const percent = total === 1 ? 100 : (state.currentLine / (total - 1)) * 100;
+      els.progressFill.style.width = `${percent}%`;
+      els.lineCounter.textContent = `Line ${state.currentLine + 1} / ${total}`;
+      els.playButton.textContent = state.isPlaying ? "\u275a\u275a" : "\u25b6";
+      els.playButton.title = state.isPlaying ? "Pause (Space)" : "Play (Enter)";
+      els.playButton.setAttribute("aria-label", state.isPlaying ? "Pause (Space)" : "Play (Enter)");
+      updateSpeedLabel();
+      updateBookStatus();
+      saveCurrentProgress();
+    }
+
+    function renderVocab() {
+      els.vocabRow.innerHTML = '<span class="vocab-title">Words learned</span>';
+
+      if (!state.vocab.size) {
+        const empty = document.createElement("span");
+        empty.className = "empty-vocab";
+        empty.textContent = "No words yet.";
+        els.vocabRow.appendChild(empty);
+        return;
+      }
+
+      state.vocab.forEach((word) => {
+        const pill = document.createElement("span");
+        pill.className = "vocab-pill";
+        pill.textContent = word;
+        els.vocabRow.appendChild(pill);
+      });
+    }
+
+    async function renderBookLibrary() {
+      try {
+        const books = (await getAllBooks()).sort((a, b) => b.updatedAt - a.updatedAt);
+        els.bookSelect.innerHTML = "";
+
+        if (!books.length) {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = "No saved books yet";
+          els.bookSelect.appendChild(option);
+          return;
+        }
+
+        books.forEach((book) => {
+          const option = document.createElement("option");
+          const chunk = (book.progress?.chunk || 0) + 1;
+          const pageCount = book.chunkCount || book.chunks?.length || 1;
+          option.value = book.id;
+          option.textContent = `${book.title} - Page ${chunk} / ${pageCount}`;
+          els.bookSelect.appendChild(option);
+        });
+
+        if (state.bookId) els.bookSelect.value = state.bookId;
+      } catch (error) {
+        showToast("Saved books could not be loaded in this browser.");
+      }
+    }
+
+    function updateBookStatus() {
+      const total = state.chunks.length || 1;
+      els.pageInput.value = state.currentChunk + 1;
+      els.pageInput.max = total;
+
+      if (state.bookId) {
+        els.bookStatus.textContent = `${state.bookTitle} - Page ${state.currentChunk + 1} / ${total}`;
+      } else {
+        els.bookStatus.textContent = "Sample passage";
+      }
+    }
+
+    function updateSpeedLabel() {
+      const speed = Number(state.speed);
+      const label = speed <= 150 ? "Slow" : speed >= 300 ? "Fast" : "Normal";
+      els.speedValue.textContent = `${label} - ${speed} WPM`;
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("visible");
+      window.clearTimeout(showToast.hideTimer);
+      showToast.hideTimer = window.setTimeout(() => els.toast.classList.remove("visible"), 6500);
+    }
+
+    function setUploadStatus(message) {
+      els.fileNote.textContent = message;
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function waitForUi() {
+      return new Promise((resolve) => window.setTimeout(resolve, 0));
+    }
+
+    async function saveCurrentProgress() {
+      if (!state.bookId) return;
+
+      window.clearTimeout(saveCurrentProgress.timer);
+      saveCurrentProgress.timer = window.setTimeout(async () => {
+        try {
+          const book = await getBook(state.bookId);
+          if (!book) return;
+          book.progress = { chunk: state.currentChunk, line: state.currentLine };
+          book.updatedAt = Date.now();
+          await saveBook(book);
+          renderBookLibrary();
+        } catch (error) {
+          showToast("Progress could not be saved. Browser storage may be full or blocked.");
+        }
+      }, 250);
+    }
+
+    function loadBookChunk(book, chunkIndex, lineIndex = 0) {
+      const safeChunk = Math.min(Math.max(chunkIndex, 0), book.chunks.length - 1);
+      state.bookId = book.id;
+      state.bookTitle = book.title;
+      state.chunks = book.chunks;
+      state.currentChunk = safeChunk;
+      resetReader(`${book.title} - Page ${safeChunk + 1}`, book.chunks[safeChunk], {
+        bookId: book.id,
+        bookTitle: book.title,
+        chunks: book.chunks,
+        currentChunk: safeChunk,
+        line: lineIndex
+      });
+    }
+
+    async function openSelectedBook(resume = false) {
+      const id = els.bookSelect.value;
+      if (!id) {
+        showToast("No saved book is selected yet.");
+        return;
+      }
+
+      const book = await getBook(id);
+      if (!book) {
+        showToast("That saved book could not be found.");
+        renderBookLibrary();
+        return;
+      }
+
+      const progress = book.progress || { chunk: 0, line: 0 };
+      loadBookChunk(book, resume ? progress.chunk : 0, resume ? progress.line : 0);
+      showToast(resume ? "Resumed your saved reading position." : "Opened the book from page 1.");
+    }
+
+    async function movePage(delta) {
+      if (!state.bookId) {
+        showToast("Page navigation appears after you open a saved book.");
+        return;
+      }
+
+      const book = await getBook(state.bookId);
+      if (!book) return;
+      loadBookChunk(book, state.currentChunk + delta, 0);
+    }
+
+    async function goToPage() {
+      if (!state.bookId) {
+        showToast("Open a saved book first.");
+        return;
+      }
+
+      const book = await getBook(state.bookId);
+      if (!book) return;
+      const page = Number(els.pageInput.value);
+      if (!Number.isFinite(page) || page < 1 || page > book.chunks.length) {
+        showToast(`Choose a page from 1 to ${book.chunks.length}.`);
+        return;
+      }
+      loadBookChunk(book, page - 1, 0);
+    }
+
+    // Auto reader controls.
+    function scheduleNextWord() {
+      clearTimeout(state.timer);
+      if (!state.isPlaying) return;
+
+      const activeSentence = els.sentenceList.children[state.currentLine];
+      if (!activeSentence) return advanceLine();
+
+      const words = activeSentence.querySelectorAll(".word");
+      if (words.length === 0) {
+        state.timer = window.setTimeout(advanceLine, 60000 / state.speed);
+        return;
+      }
+
+      words.forEach((w, idx) => w.classList.toggle("word-active", idx === state.currentWord));
+
+      const delay = 60000 / state.speed;
+
+      state.timer = window.setTimeout(() => {
+        if (state.currentWord < words.length - 1) {
+          state.currentWord++;
+          scheduleNextWord();
+        } else {
+          words.forEach(w => w.classList.remove("word-active"));
+          advanceLine();
+        }
+      }, delay);
+    }
+
+    function play() {
+      if (state.currentLine >= state.sentences.length - 1 && els.completeMessage.textContent) {
+        state.currentLine = 0;
+      }
+      state.isPlaying = true;
+      state.currentWord = 0;
+      els.completeMessage.textContent = "";
+      hideMeaning();
+      updateReaderUI();
+      scheduleNextWord();
+    }
+
+    function pause() {
+      state.isPlaying = false;
+      clearTimeout(state.timer);
+      const activeSentence = els.sentenceList.children[state.currentLine];
+      if (activeSentence) {
+        activeSentence.querySelectorAll(".word").forEach(w => w.classList.remove("word-active"));
+      }
+      updateReaderUI();
+    }
+
+    function advanceLine() {
+      hideMeaning();
+      if (state.currentLine < state.sentences.length - 1) {
+        state.currentLine += 1;
+        state.currentWord = 0;
+        updateReaderUI();
+        if (state.isPlaying) {
+          scheduleNextWord();
+        }
+      } else {
+        if (state.bookId && state.currentChunk < state.chunks.length - 1) {
+          const wasPlaying = state.isPlaying;
+          els.completeMessage.textContent = "Loading next page...";
+          updateReaderUI();
+          movePage(1).then(() => {
+            if (wasPlaying) play();
+          });
+        } else {
+          pause();
+          els.completeMessage.textContent = "Passage complete!";
+          updateReaderUI();
+        }
+      }
+    }
+
+    function moveLine(delta) {
+      pause();
+      hideMeaning();
+      els.completeMessage.textContent = "";
+      const max = state.sentences.length - 1;
+      state.currentLine = Math.min(Math.max(state.currentLine + delta, 0), max);
+      state.currentWord = 0;
+      updateReaderUI();
+    }
+
+    function resetReader(title, text, options = {}) {
+      pause();
+      state.bookId = options.bookId || null;
+      state.bookTitle = options.bookTitle || "";
+      state.chunks = options.chunks || [];
+      state.currentChunk = options.currentChunk || 0;
+      state.title = title;
+      state.sentences = splitSentences(text);
+      state.currentLine = Math.min(Math.max(options.line || 0, 0), Math.max(state.sentences.length - 1, 0));
+      state.currentWord = 0;
+      state.vocab.clear();
+      els.completeMessage.textContent = "";
+      hideMeaning();
+      renderVocab();
+      renderPassage();
+    }
+
+    // Meaning lookup: optional Claude call first, offline fallback second.
+    async function handleWordClick(word, sentenceIndex) {
+      if (sentenceIndex !== state.currentLine) return;
+      pause();
+      state.vocab.add(word);
+      renderVocab();
+      showMeaningLoading(word);
+
+      try {
+        const meaning = state.apiKey ? await fetchClaudeMeaning(word) : offlineMeaning(word);
+        renderMeaning(word, meaning);
+      } catch (error) {
+        renderMeaning(word, offlineMeaning(word));
+        showToast("Claude lookup was not available, so an offline learner-friendly meaning was shown.");
+      }
+    }
+
+    function showMeaningLoading(word) {
+      els.meaningCard.innerHTML = `
+        <div class="meaning-head">
+          <h3 class="meaning-word">${escapeHtml(word)}</h3>
+          <span class="pill">finding meaning</span>
+        </div>
+        <p class="definition">Looking up a simple explanation...</p>
+      `;
+      els.meaningCard.classList.add("visible");
+    }
+
+    function speakWord(word) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = "en-US";
+        window.speechSynthesis.speak(utterance);
+      } else {
+        showToast("Text-to-speech is not supported in this browser.");
+      }
+    }
+
+    function renderMeaning(word, meaning) {
+      els.meaningCard.innerHTML = `
+        <div class="meaning-head">
+          <h3 class="meaning-word">${escapeHtml(word)}</h3>
+          <button class="speak-button" onclick="speakWord('${escapeHtml(word.replace(/'/g, "\\'"))}')" aria-label="Listen to word" title="Listen">
+            <i class="fa-solid fa-bullhorn"></i>
+          </button>
+          <span class="pill">${escapeHtml(meaning.partOfSpeech)}</span>
+        </div>
+        <p class="definition">${escapeHtml(meaning.definition)}</p>
+        <p class="example">"${escapeHtml(meaning.example)}"</p>
+        <p class="simple-box"><strong>Simple explanation:</strong> ${escapeHtml(meaning.simple)}</p>
+      `;
+      els.meaningCard.classList.add("visible");
+    }
+
+    function hideMeaning() {
+      els.meaningCard.classList.remove("visible");
+      els.meaningCard.innerHTML = "";
+    }
+
+    function offlineMeaning(word) {
+      const found = dictionary[word];
+      if (found) {
+        return {
+          partOfSpeech: found[0],
+          definition: found[1],
+          example: found[2],
+          simple: found[3]
+        };
+      }
+
+      const pretty = word.replace(/ing$/, "").replace(/ed$/, "");
+      return {
+        partOfSpeech: guessPartOfSpeech(word),
+        definition: `${capitalize(word)} is a word from the passage. Use the words around it to understand whether it names a thing, action, quality, or idea.`,
+        example: `I noticed the word ${word} while reading the sentence carefully.`,
+        simple: `It is a word to learn from this sentence; read the whole line and ask what job the word is doing, like ${pretty || word}.`
+      };
+    }
+
+    function guessPartOfSpeech(word) {
+      if (word.endsWith("ly")) return "adverb";
+      if (word.endsWith("ing") || word.endsWith("ed")) return "verb";
+      if (word.endsWith("tion") || word.endsWith("ness") || word.endsWith("ment")) return "noun";
+      if (word.endsWith("ful") || word.endsWith("ive") || word.endsWith("ous")) return "adjective";
+      return "word";
+    }
+
+    async function fetchClaudeMeaning(word) {
+      const sentence = state.sentences[state.currentLine] || "";
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": state.apiKey,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model: "claude-3-5-haiku-20241022",
+          max_tokens: 220,
+          messages: [{
+            role: "user",
+            content: `Explain the English word "${word}" from this sentence: "${sentence}". Return only JSON with keys partOfSpeech, definition, example, simple. Definition must be 1-2 simple sentences. Simple must sound like talking to a 10-year-old.`
+          }]
+        })
+      });
+
+      if (!response.ok) throw new Error("Claude request failed");
+      const data = await response.json();
+      const text = data.content?.[0]?.text || "";
+      const json = text.match(/\{[\s\S]*\}/)?.[0];
+      if (!json) throw new Error("Claude response did not include JSON");
+      const parsed = JSON.parse(json);
+
+      return {
+        partOfSpeech: parsed.partOfSpeech || "word",
+        definition: parsed.definition || offlineMeaning(word).definition,
+        example: parsed.example || offlineMeaning(word).example,
+        simple: parsed.simple || offlineMeaning(word).simple
+      };
+    }
+
+    // File loading helpers.
+    async function handleFile(file) {
+      if (!file) return;
+      pause();
+      const extension = file.name.split(".").pop().toLowerCase();
+      const fileSize = formatFileSize(file.size);
+      let text = "";
+
+      if (extension === "pdf" && file.size > MAX_BROWSER_PDF_BYTES) {
+        showToast(`This PDF is ${fileSize}. Browser-only PDF reading is limited to about ${formatFileSize(MAX_BROWSER_PDF_BYTES)}. Use a smaller text-based PDF or paste the text.`);
+        return;
+      }
+
+      if (file.size > LARGE_FILE_WARNING_BYTES) {
+        showToast(`Large file detected (${fileSize}). I will try to process it, but browser-only reading may be slow.`);
+      }
+
+      try {
+        els.fileInput.disabled = true;
+        setUploadStatus(`Reading ${file.name} (${fileSize})...`);
+        await waitForUi();
+
+        if (["txt", "md", "text"].includes(extension)) {
+          text = await file.text();
+        } else if (extension === "pdf") {
+          text = await extractPdfText(file);
+        } else if (extension === "docx") {
+          text = await extractDocxText(file);
+        } else {
+          text = await file.text();
+        }
+      } catch (error) {
+        showToast("This file could not be read in browser-only mode. If it is a scanned PDF or protected PDF, copy the text and paste it below.");
+        return;
+      } finally {
+        els.fileInput.disabled = false;
+      }
+
+      if (!text.trim()) {
+        showToast("No readable text was found. Scanned/image PDFs need OCR, which requires a backend or a separate OCR tool. Try a text-based PDF, DOCX, TXT file, or paste text directly.");
+        setUploadStatus(`No readable text found in ${file.name}`);
+        return;
+      }
+
+      const title = file.name.replace(/\.[^.]+$/, "");
+      const wordCount = text.split(/\s+/).filter(Boolean).length;
+      const book = createBook(title, text);
+
+      try {
+        setUploadStatus(`Saving ${file.name}: ${wordCount.toLocaleString()} words, ${book.chunks.length} pages...`);
+        await saveBook(book);
+        await renderBookLibrary();
+        loadBookChunk(book, 0, 0);
+        setUploadStatus(`Saved ${file.name}: ${wordCount.toLocaleString()} words, ${book.chunks.length} pages`);
+        showToast(`Book saved. Created ${book.chunks.length} reading pages and auto-save is on.`);
+      } catch (error) {
+        resetReader(title, text);
+        showToast("The book opened, but it could not be saved. Browser storage may be full or blocked.");
+      }
+    }
+
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) {
+        throw new Error("PDF library not loaded");
+      }
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const maxPages = Math.min(pdf.numPages, 1000);
+      const textParts = [];
+      let extractedChars = 0;
+
+      for (let i = 1; i <= maxPages; i++) {
+        try {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const strings = content.items.map(item => item.str);
+          const pageText = strings.join(" ");
+
+          textParts.push(pageText);
+          extractedChars += pageText.length;
+
+          if (i % 10 === 0) {
+            setUploadStatus(`Reading PDF text... Page ${i} of ${pdf.numPages}`);
+            await waitForUi();
+          }
+
+          if (extractedChars >= MAX_EXTRACTED_TEXT_CHARS) {
+            showToast(`This PDF is very large. I loaded the first ${Math.round(MAX_EXTRACTED_TEXT_CHARS / 1000).toLocaleString()}k characters to prevent the browser from crashing.`);
+            break;
+          }
+        } catch (e) {
+          console.warn("Error reading page", i, e);
+        }
+      }
+
+      return textParts
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function extractDocxText(file) {
+      if (!("DecompressionStream" in window)) {
+        throw new Error("DOCX decompression is not supported by this browser");
+      }
+
+      const buffer = await file.arrayBuffer();
+      const entries = parseZipEntries(buffer);
+      const documentEntry = entries.find((entry) => entry.name === "word/document.xml");
+      if (!documentEntry) throw new Error("No document XML found");
+      const xml = documentEntry.method === 0
+        ? new TextDecoder().decode(documentEntry.data)
+        : await inflateRaw(documentEntry.data);
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      return [...doc.getElementsByTagName("w:t")].map((node) => node.textContent).join(" ");
+    }
+
+    function parseZipEntries(buffer) {
+      const view = new DataView(buffer);
+      const bytes = new Uint8Array(buffer);
+      const entries = [];
+      let offset = 0;
+
+      while (offset < bytes.length - 30) {
+        if (view.getUint32(offset, true) !== 0x04034b50) {
+          offset += 1;
+          continue;
+        }
+
+        const method = view.getUint16(offset + 8, true);
+        const compressedSize = view.getUint32(offset + 18, true);
+        const fileNameLength = view.getUint16(offset + 26, true);
+        const extraLength = view.getUint16(offset + 28, true);
+        const nameStart = offset + 30;
+        const dataStart = nameStart + fileNameLength + extraLength;
+        const name = new TextDecoder().decode(bytes.slice(nameStart, nameStart + fileNameLength));
+        const data = bytes.slice(dataStart, dataStart + compressedSize);
+
+        if (method === 8 || method === 0) {
+          entries.push({ name, method, data });
+        }
+
+        offset = dataStart + compressedSize;
+      }
+
+      return entries;
+    }
+
+    async function inflateRaw(data) {
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(stream).text();
+    }
+
+    // General helpers and events.
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function capitalize(value) {
+      return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
+    els.levelRow.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-level]");
+      if (!button) return;
+      state.level = button.dataset.level;
+      [...els.levelRow.children].forEach((item) => item.classList.toggle("active", item === button));
+      resetReader(passages[state.level].title, passages[state.level].text);
+    });
+
+    els.playButton.addEventListener("click", () => {
+      state.isPlaying ? pause() : play();
+    });
+
+    els.prevButton.addEventListener("click", () => moveLine(-1));
+    els.nextButton.addEventListener("click", () => moveLine(1));
+
+    els.speedSlider.addEventListener("input", () => {
+      state.speed = Number(els.speedSlider.value);
+      updateSpeedLabel();
+      if (state.isPlaying) {
+        clearTimeout(state.timer);
+        scheduleNextWord();
+      }
+    });
+
+    els.fileInput.addEventListener("change", (event) => handleFile(event.target.files[0]));
+
+    els.loadTextButton.addEventListener("click", () => {
+      const text = els.manualText.value.trim();
+      if (!text) {
+        showToast("Paste a passage first, then load it.");
+        return;
+      }
+      const book = createBook("Your Practice Passage", text);
+      saveBook(book)
+        .then(() => renderBookLibrary())
+        .then(() => {
+          loadBookChunk(book, 0, 0);
+          showToast("Pasted text saved as a book. Resume will bring you back here later.");
+        })
+        .catch(() => {
+          resetReader("Your Practice Passage", text);
+          showToast("The pasted text opened, but it could not be saved in browser storage.");
+        });
+    });
+
+    els.sampleButton.addEventListener("click", () => {
+      resetReader(passages[state.level].title, passages[state.level].text);
+      showToast("Sample passage loaded.");
+    });
+
+    els.resumeButton.addEventListener("click", () => openSelectedBook(true));
+    els.openBookButton.addEventListener("click", () => openSelectedBook(false));
+    els.prevPageButton.addEventListener("click", () => movePage(-1));
+    els.nextPageButton.addEventListener("click", () => movePage(1));
+    els.goPageButton.addEventListener("click", goToPage);
+
+    els.deleteBookButton.addEventListener("click", async () => {
+      const id = els.bookSelect.value;
+      if (!id) {
+        showToast("No saved book is selected.");
+        return;
+      }
+
+      await deleteBook(id);
+      if (state.bookId === id) {
+        resetReader(passages[state.level].title, passages[state.level].text);
+      }
+      await renderBookLibrary();
+      showToast("Saved book deleted from this browser.");
+    });
+
+    els.saveApiButton.addEventListener("click", () => {
+      state.apiKey = els.apiKeyInput.value.trim();
+      if (state.apiKey) {
+        localStorage.setItem("claudeApiKey", state.apiKey);
+        showToast("Claude API key saved in this browser.");
+      } else {
+        localStorage.removeItem("claudeApiKey");
+        showToast("Claude API key cleared. Offline meanings will be used.");
+      }
+    });
+
+    // Global keyboard shortcuts: Enter to Play, Space to Pause.
+    document.addEventListener("keydown", (event) => {
+      // Ignore shortcut keys if focused on input/textarea/select to avoid breaking default inputs.
+      const active = document.activeElement;
+      if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) {
+        return;
+      }
+
+      if (event.key === "Enter") {
+        if (!state.isPlaying) {
+          event.preventDefault();
+          play();
+        }
+      } else if (event.key === " ") {
+        if (state.isPlaying) {
+          event.preventDefault();
+          pause();
+        }
+      }
+    });
+
+    renderBookLibrary();
+    resetReader(passages.beginner.title, passages.beginner.text);
+  </script>
+</body>
+
+</html>
